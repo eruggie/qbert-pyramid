@@ -79,19 +79,19 @@ def main():
         shutil.copyfile(ROOT / 'tools' / name, server / name)
     for source, target in [('docs/DEPLOY_WEB.md', 'DEPLOY_WEB.md'),
                            ('docs/GITHUB_PUBLICATION.md', 'GITHUB_PUBLICATION.md'),
-                           ('docs/PYTHONANYWHERE_DEPLOY.md', 'PYTHONANYWHERE_DEPLOY.md'),
+                           ('docs/WSGI_DEPLOY.md', 'WSGI_DEPLOY.md'),
                            ('docs/RUNTIME_README.md', 'README.md'), ('RELEASE.md', 'RELEASE.md'),
                            ('TEST.md', 'TEST.md'), ('LICENSE', 'LICENSE.txt'), ('THIRD_PARTY_NOTICES.txt', 'THIRD_PARTY_NOTICES.txt')]:
         shutil.copyfile(ROOT / source, destination / target)
     for name in ['RELEASE.md', 'TEST.md']:
         document = destination / name
-        document.write_text(document.read_text().replace('(docs/DEPLOY_WEB.md)', '(DEPLOY_WEB.md)').replace('(docs/GITHUB_PUBLICATION.md)', '(GITHUB_PUBLICATION.md)').replace('(docs/PYTHONANYWHERE_DEPLOY.md)', '(PYTHONANYWHERE_DEPLOY.md)'))
+        document.write_text(document.read_text().replace('(docs/DEPLOY_WEB.md)', '(DEPLOY_WEB.md)').replace('(docs/GITHUB_PUBLICATION.md)', '(GITHUB_PUBLICATION.md)').replace('(docs/WSGI_DEPLOY.md)', '(WSGI_DEPLOY.md)'))
     incident_docs = destination / 'docs/incidents'
     incident_docs.mkdir(parents=True)
     for name in ['2026-11-17-web-leaderboard-gzip.md', '2026-11-17-web-multiuser.md']:
         shutil.copyfile(ROOT / 'docs/incidents' / name, incident_docs / name)
     runtime_files = [p for folder in ['site', 'server'] for p in sorted((destination / folder).rglob('*')) if p.is_file()]
-    runtime_files += [destination / name for name in ['README.md', 'DEPLOY_WEB.md', 'GITHUB_PUBLICATION.md', 'PYTHONANYWHERE_DEPLOY.md', 'RELEASE.md', 'TEST.md', 'LICENSE.txt', 'THIRD_PARTY_NOTICES.txt']]
+    runtime_files += [destination / name for name in ['README.md', 'DEPLOY_WEB.md', 'GITHUB_PUBLICATION.md', 'WSGI_DEPLOY.md', 'RELEASE.md', 'TEST.md', 'LICENSE.txt', 'THIRD_PARTY_NOTICES.txt']]
     runtime_files += sorted(incident_docs.glob('*.md'))
     with zipfile.ZipFile(destination / 'QBertPyramid-1.2.1-Runtime.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
         for path in runtime_files:

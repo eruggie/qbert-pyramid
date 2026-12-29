@@ -10,7 +10,7 @@ F11 al posto dei due pulsanti e Note e Licenze con entrambi i documenti.
 La 1.2.0 resta disponibile nel suo tag, senza modifiche agli asset.
 
 - [Home personale](https://eruggie.github.io/)
-- [Gioca online](https://ruge.eu.pythonanywhere.com/80_arcade_games/qbert/)
+- [Gioca online dalla voce 80 Arcade Games](https://eruggie.github.io/it/#arcade)
 
 ## Scaricare e giocare Web
 
@@ -33,12 +33,12 @@ per giocare**. Non aprire index.html con file://. Conservare il database esterno
 al sito durante gli aggiornamenti.
 
 - [Pacchetti, checksum, localhost e proprio web server](docs/DEPLOY_WEB.md)
-- [Backend gratuito PythonAnywhere: account e configurazione](docs/PYTHONANYWHERE_DEPLOY.md)
+- [Installare il gioco e la classifica su un server WSGI](docs/WSGI_DEPLOY.md)
 - [GitHub Release, home personale e GitHub Pages](docs/GITHUB_PUBLICATION.md)
 - [Note definitive della release](RELEASE.md)
 - [Test e accettazione](TEST.md)
 
-GitHub Pages ospita la home approvata “ruge.”; il gioco completo e la classifica
+GitHub Pages ospita il sito personale. Il gioco completo e la classifica
 richiedono un host HTTPS con backend Python/WSGI e SQLite persistente.
 L'attivazione del servizio pubblico è distinta dalla disponibilità dei download.
 Il server locale non deve essere esposto direttamente su Internet.
@@ -85,7 +85,7 @@ installer alongside the portable edition.
 
 [Download release 1.1.0](https://github.com/eruggie/qbert-pyramid/releases/tag/v1.1.0)
 — [public source repository](https://github.com/eruggie/qbert-pyramid)
-— [arcade games catalog](https://github.com/eruggie/80-arcade-games).
+— [80 Arcade Games](https://eruggie.github.io/#arcade).
 
 Release assets include `QBertPyramid-1.1.0-Setup.exe`,
 `QBertPyramid-1.1.0-Windows-x86_64.zip`, corresponding source archive and

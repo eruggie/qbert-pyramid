@@ -136,13 +136,11 @@ Thread/GDExtension/PWA sono disabilitati: non sono richiesti SharedArrayBuffer
 né header COOP/COEP. Il gioco e l'API restano sulla stessa origine e percorso;
 non serve modificare CORS o inserire URL del backend nel client.
 
-## 5. Hosting gratuito predisposto
+## 5. Pubblicazione su un server WSGI
 
-PythonAnywhere Beginner: adattatore `server/hosted_wsgi.py` incluso, stesso
-backend Python/SQLite e streaming dei file del gioco, senza dipendenze esterne.
-[Account, configurazione, limiti e rinnovo](PYTHONANYWHERE_DEPLOY.md).
-L’attivazione richiede un account reale dell’utente: non viene dichiarato
-un URL attivo prima del deployment e della verifica.
+Il modulo `server/hosted_wsgi.py` serve i file del gioco e la classifica
+dalla stessa origine. La [guida WSGI](WSGI_DEPLOY.md) descrive i percorsi
+del pacchetto, la configurazione HTTPS e le verifiche di funzionamento.
 
 ## 6. Aggiornamenti e limiti
 

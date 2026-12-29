@@ -85,7 +85,7 @@ lettura di uno snapshot confermato durante un lock riservato e il doppio retry.
 
 Il limite riguarda ciascuna attesa SQLite: **non garantisce** una durata
 massima dell'intera richiesta sotto code lunghe, rete lenta o sovraccarico.
-Il numero di worker, le quote e il filesystem di PythonAnywhere non sono
+Il numero di worker, le quote e il filesystem del servizio online non sono
 stati sottoposti a carico. I risultati locali non certificano 32 giocatori
 sull'hosting gratuito. Nessun cambio di schema, migrazione, WAL, piano a
 pagamento o modifica del gameplay è necessario per questa proposta.
@@ -132,7 +132,6 @@ certificati, database e profili di prova non devono entrare nei pacchetti.
 
 - [SQLite: isolamento fra connessioni](https://www.sqlite.org/isolation.html).
 - [SQLite: transazioni e BEGIN IMMEDIATE](https://www.sqlite.org/lang_transaction.html).
-- [PythonAnywhere: limiti del piano gratuito](https://help.pythonanywhere.com/pages/FreeAccountsFeatures/).
 
 ## Approvazione richiesta
 

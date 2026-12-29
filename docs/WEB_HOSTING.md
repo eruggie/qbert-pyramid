@@ -13,9 +13,9 @@ sufficiente da solo. Per il test locale è stato aggiunto un backend SQLite:
 viene selezionato/attivato in questa correzione.
 
 La scelta riguarda il sito personale statico con una sezione
-`/80_arcade_games/qbert/`. Nel workspace esistono il catalogo Markdown
-`80-arcade-games-public` e il repository profilo `eruggie/eruggie`, senza un
-sito HTML da integrare. `web/site-index.html` è soltanto una pagina di prova:
+`/80_arcade_games/qbert/`. Al momento della valutazione erano disponibili
+il catalogo in Markdown e il profilo dell’autore. Mancava ancora un sito
+HTML in cui integrare il gioco. `web/site-index.html` è soltanto una pagina di prova:
 non definisce né sostituisce un sito personale completo.
 
 ## Compatibilità

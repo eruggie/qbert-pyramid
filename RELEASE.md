@@ -57,15 +57,11 @@ il gioco sotto `/80_arcade_games/qbert/`.
 
 GitHub Pages ospita la home personale. Il gioco completo richiede un host
 HTTPS con Python/WSGI e storage persistente; Pages non esegue Python/SQLite.
-Home: https://eruggie.github.io/ . Gioco e API già attivi su
-https://ruge.eu.pythonanywhere.com/80_arcade_games/qbert/ .
-Questa documentazione congela il software e la procedura della nuova versione.
-Destinazione e verifica del servizio pubblico sono registrate separatamente
-nel repository del sito al momento del deployment, senza spostare questo tag.
+Per giocare, aprire [80 Arcade Games](https://eruggie.github.io/it/#arcade)
+sul sito personale e selezionare la voce del gioco.
 
-Backend gratuito predisposto: PythonAnywhere Beginner, con adattatore WSGI
-incluso e rinnovo mensile. [Configurazione](docs/PYTHONANYWHERE_DEPLOY.md).
-L’attivazione richiede l’account personale; Google Drive non esegue il backend.
+Per ospitare il gioco e la classifica su un proprio server seguire la
+[guida all’adattatore WSGI](docs/WSGI_DEPLOY.md).
 
 ## Accettazione e verifiche
 

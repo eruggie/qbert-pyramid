@@ -18,7 +18,7 @@
 - [ ] Obtain owner acceptance of the newly tested icon build.
 - [ ] Author chooses publication of existing commit email/private historical paths,
   or approves a separate screened public history; no automatic rewriting.
-- [x] Confirm personal owner and create only eruggie/qbert-pyramid and eruggie/80-arcade-games empty.
+- [x] Confirm ownership and create the game repository and a separate arcade catalog.
 - [x] Owner approved public version 1.1.0, source/tag and upload.
 - [ ] Select private security/conduct/rights-reporting routes and support scope.
 - [ ] Verify all proposed upload files/history contain no secrets or uncleared material.

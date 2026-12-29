@@ -61,7 +61,7 @@ Solo browser desktop e tastiera; niente smartphone, Android o touch.
 Per web server propri: **DEPLOY_WEB.md**. Per GitHub Release e GitHub Pages:
 **GITHUB_PUBLICATION.md**. Il server locale Python è per localhost; il modulo
 WSGI incluso serve a integrare la stessa API in un ambiente server adeguato.
-Per il piano gratuito predisposto: **PYTHONANYWHERE_DEPLOY.md**.
+Per configurare l’adattatore incluso, consultare **WSGI_DEPLOY.md**.
 La configurazione del servizio pubblico è separata dal runtime: non vengono
 attivati servizi o fatturazione avviando il gioco in localhost.
 

@@ -78,7 +78,7 @@ class HostedDistributionTests(unittest.TestCase):
         for name in ['index.html','index.wasm','index.pck','index.audio.worklet.js','licenses.html','LICENSE.txt','THIRD_PARTY_NOTICES.txt']:
             (self.game/name).write_bytes(b'game fixture')
         self.database = self.root/'private/scores.sqlite3'
-        self.app = create_hosted(self.site, self.database, 'https://host.pythonanywhere.com')
+        self.app = create_hosted(self.site, self.database, 'https://host.example.invalid')
 
     def tearDown(self):
         self.temp.cleanup()
@@ -87,7 +87,7 @@ class HostedDistributionTests(unittest.TestCase):
         body = json.dumps(payload).encode() if payload is not None else b''
         result = []
         stream = self.app({'PATH_INFO':path,'REQUEST_METHOD':method,
-            'HTTP_ORIGIN':'https://host.pythonanywhere.com','CONTENT_TYPE':'application/json',
+            'HTTP_ORIGIN':'https://host.example.invalid','CONTENT_TYPE':'application/json',
             'CONTENT_LENGTH':str(len(body)),'wsgi.input':io.BytesIO(body)},
             lambda status, headers: result.append((int(status[:3]),dict(headers))))
         try: content = b''.join(stream)
@@ -111,13 +111,13 @@ class HostedDistributionTests(unittest.TestCase):
         for path in ['/80_arcade_games/qbert/scores.sqlite3','/80_arcade_games/qbert/../secret',
                      '/80_arcade_games/qbert/.env','/80_arcade_games/qbert/BUILD_INFO.json','/private/scores.sqlite3']:
             self.assertEqual(self.request(path)[0],404,path)
-        with self.assertRaises(ValueError):create_hosted(self.site,self.site/'scores.sqlite3','https://host.pythonanywhere.com')
+        with self.assertRaises(ValueError):create_hosted(self.site,self.site/'scores.sqlite3','https://host.example.invalid')
 
     def test_shared_api_and_persistence_across_wsgi_reload(self):
         path='/80_arcade_games/qbert/api/leaderboard'
         payload={'submission':'b'*32,'name':'TST','points':321,'level':1,'round':1}
         self.assertEqual(self.request(path,'POST',payload)[0],200)
-        self.app=create_hosted(self.site,self.database,'https://host.pythonanywhere.com')
+        self.app=create_hosted(self.site,self.database,'https://host.example.invalid')
         status,headers,body=self.request(path)
         self.assertEqual(json.loads(body)['record'],321)
         self.assertEqual(len(json.loads(self.request(path,'POST',payload)[2])['leaderboard']),1)
@@ -126,7 +126,7 @@ class HostedDistributionTests(unittest.TestCase):
         self.assertEqual(self.request('/')[1]['Location'],'https://eruggie.github.io/')
         self.assertEqual(self.request('/80_arcade_games/qbert')[1]['Location'],'/80_arcade_games/qbert/')
         self.assertEqual(self.request('/80_arcade_games/qbert/','POST')[0],405)
-        with self.assertRaises(ValueError):create_hosted(self.site,self.database,'http://host.pythonanywhere.com')
+        with self.assertRaises(ValueError):create_hosted(self.site,self.database,'http://host.example.invalid')
 
 if __name__ == '__main__':
     unittest.main()

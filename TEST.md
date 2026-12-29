@@ -23,7 +23,7 @@ prima del timeout client; liberato il lock, il retry salva una sola volta.
 Questi test sono locali, su database privati: non certificano la capacità
 massima dell'hosting gratuito. Nessuna nuova prova dell'eseguibile Windows.
 Le verifiche online successive al deployment e le evidenze browser della
-pagina finale sono riportate separatamente nel QA e nel repository del sito.
+pagina finale sono conservate separatamente nei rapporti di collaudo.
 
 - [Analisi gzip](docs/incidents/2026-11-17-web-leaderboard-gzip.md)
 - [Scenari, risultati e riproduzione multiutenza](docs/incidents/2026-11-17-web-multiuser.md)

@@ -18,7 +18,7 @@ reports manual Windows acceptance. See docs/releases/v1.1.0.md and docs/TESTING.
 ## Phase 7 completed — 2026-11-08
 
 Published the clean 1.0.0 snapshot at https://github.com/eruggie/qbert-pyramid,
-tag v1.0.0, and catalog https://github.com/eruggie/80-arcade-games. Public source
+tag v1.0.0, and listed the game in the arcade catalog. Public source
 commit: 45c3b22c2b7a54e5f6afa729ea7535aad384a23b. Release and validation assets:
 https://github.com/eruggie/qbert-pyramid/releases/tag/v1.0.0.
 The public Git history starts with this snapshot only, using noreply identity;
