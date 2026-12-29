@@ -219,3 +219,7 @@ does not add a new restriction or change the GPL license.
 
 [CITATION.cff](CITATION.cff) provides machine-readable citation metadata.
 Web release sources: tag `v1.2.1`. Windows 1.1.0 sources: tag `v1.1.0`.
+
+## Author
+
+[Eugenio Ruggieri (eruggie)](https://github.com/eruggie)
