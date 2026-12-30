@@ -6,10 +6,8 @@ var runner: SceneTree
 func run(tree: SceneTree) -> void:
 	runner = tree
 	_begin("arcade_palette_round_mapping_and_rule_independence")
-	_check(Palette.for_round(0)[0] == Color("5945eb") and Palette.for_round(0)[2] == Color("dce013"), "I/1: viola e giallo osservati in S2.")
-	_check(Palette.for_round(1)[0] == Color("f0dd80") and Palette.for_round(1)[2] == Color("0844d9"), "I/2 VID-01 00:43: crema iniziale, blu obiettivo.")
-	_check(Palette.for_round(2)[0] == Color("c2d6d4") and Palette.for_round(2)[2] == Color("47494d") and Palette.for_round(3)[2] == Color("b0bb12"), "I/3 e I/4 corrispondono alle tavolozze documentate.")
-	_check(Palette.for_round(4)[1] == Color("f0dd80") and Palette.for_round(4)[2] == Color("27bd39"), "II/1: intermedio crema e obiettivo verde.")
+	for index: int in range(40):
+		_check(Palette.for_round(index) != Palette.for_round(index+1), "Ogni round cambia palette, anche fra livelli.")
 	for index: int in range(40):
 		var colors: Array[Color] = Palette.for_round(index)
 		_check(colors.size() == 5 and colors[0] != colors[1] and colors[1] != colors[2] and colors[0] != colors[2], "Ogni round mantiene tre colori distinguibili.")

@@ -23,6 +23,7 @@ const STASIS_KIND: int = 4
 const CHASER_ROUND_FACTORS: Array[float] = [1.0, 0.94, 0.88, 0.82]
 const LIMITS: Array[int] = [8, 1, 2, 1]
 
+var layout: EscherLayout = EscherLayout.new()
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var progression: Progression
 var round_index: int = 0
@@ -155,6 +156,7 @@ func advance(player_before: Dictionary, player_after: Dictionary, protected: boo
 		green_contact = green_contact or (p0 + g0 <= 1.0 and minf(1.0, p0 + 1.0 / 18.0) + minf(1.0, g0 + 1.0 / HOP) >= 1.0)
 	var stasis_collected: bool = not lethal and stasis_available and green_contact
 	if stasis_collected:
+		stasis_motion.clear()
 		stasis_available = false
 		stasis_remaining = STASIS_DURATION
 	return {"lethal": lethal, "killer": killer, "collected": collected, "landed": landed,
@@ -166,11 +168,11 @@ func depart_and_spawn(player_cell: Vector2i, player_airborne: bool, player_targe
 		return
 	if stasis_available and not stasis_motion.is_empty() and not stasis_motion["moving"] and tick >= int(stasis_motion["next"]):
 		stasis_motion["from"] = stasis_cell
-		stasis_motion["to"] = PyramidBoard.neighbor(stasis_cell, 2 + rng.randi_range(0, 1))
+		stasis_motion["to"] = _rolling_destination(stasis_cell)
 		stasis_motion["start"] = tick
 		stasis_motion["end"] = tick + HOP
 		stasis_motion["next"] = tick + STASIS_PERIOD
-		stasis_motion["moving"] = true
+		stasis_motion["moving"] = stasis_motion["to"] != stasis_cell
 	for actor: Dictionary in actors:
 		if int(actor["kind"]) == 1 and PyramidBoard.is_valid_cell(lure_cell) and (actor["cell"] == lure_cell or (actor["moving"] and actor["to"] == lure_cell)):
 			actor["lure_target"] = lure_cell
@@ -178,6 +180,10 @@ func depart_and_spawn(player_cell: Vector2i, player_airborne: bool, player_targe
 			var destination: Vector2i = _destination(actor, player_cell)
 			if int(actor["kind"]) == 1 and not PyramidBoard.is_valid_cell(destination) and PyramidBoard.is_valid_cell(actor.get("lure_target", lure_cell)):
 				actor["lured"] = true
+			if destination == actor["cell"]:
+				# Waiting at a blocked edge/exit is not a new hop or landing.
+				actor["next"] = tick + move_period(int(actor["kind"]))
+				continue
 			actor["from"] = actor["cell"]
 			actor["to"] = destination
 			actor["start"] = tick
@@ -194,7 +200,7 @@ func depart_and_spawn(player_cell: Vector2i, player_airborne: bool, player_targe
 			if warning_kind == 2:
 				warning_cell = Vector2i(6, 0 if rng.randi_range(0, 1) == 0 else 6)
 			elif warning_kind == 1:
-				warning_cell = Vector2i(6, 3)
+				warning_cell = chaser_spawn_cell()
 			else:
 				warning_cell = Vector2i.ZERO
 			warning_until = maxi(next_spawn, tick + WARNING)
@@ -242,21 +248,83 @@ func _count_kind(kind: int) -> int:
 	return result
 
 
+func _rolling_destination(cell: Vector2i) -> Vector2i:
+	# Keep the seeded left/right choice wherever both descents lead out.
+	var first_direction: int = PyramidBoard.Direction.SW + rng.randi_range(0, 1)
+	var other_direction: int = PyramidBoard.Direction.SE if first_direction == PyramidBoard.Direction.SW else PyramidBoard.Direction.SW
+	for direction: int in [first_direction, other_direction]:
+		var next_cell: Vector2i = layout.destination(cell, direction)
+		if next_cell != cell and _has_downhill_exit(next_cell):
+			return next_cell
+
+	# A flip can close both descents after an actor has committed its hop.
+	# Follow open connections to the nearest point where descent can resume.
+	var queue: Array[Vector2i] = [cell]
+	var first_hop: Dictionary[Vector2i, Vector2i] = {cell: cell}
+	while not queue.is_empty():
+		var current: Vector2i = queue.pop_front()
+		for direction: int in [PyramidBoard.Direction.NW, PyramidBoard.Direction.NE, first_direction, other_direction]:
+			var next_cell: Vector2i = layout.destination(current, direction)
+			if first_hop.has(next_cell):
+				continue
+			var hop: Vector2i = next_cell if current == cell else first_hop[current]
+			if _has_downhill_exit(next_cell):
+				return hop
+			first_hop[next_cell] = hop
+			queue.append(next_cell)
+	return cell
+
+
+func _has_downhill_exit(start: Vector2i) -> bool:
+	var queue: Array[Vector2i] = [start]
+	var visited: Dictionary[Vector2i, bool] = {start: true}
+	while not queue.is_empty():
+		var current: Vector2i = queue.pop_front()
+		if not PyramidBoard.is_valid_cell(current):
+			return true
+		for direction: int in [PyramidBoard.Direction.SW, PyramidBoard.Direction.SE]:
+			var next_cell: Vector2i = layout.destination(current, direction)
+			if not visited.has(next_cell):
+				visited[next_cell] = true
+				queue.append(next_cell)
+	return false
+
+
 func _destination(actor: Dictionary, player_cell: Vector2i) -> Vector2i:
 	var cell: Vector2i = actor["cell"]
 	var kind: int = actor["kind"]
 	if kind == 0 or kind == 3:
-		return PyramidBoard.neighbor(cell, 2 + rng.randi_range(0, 1))
+		return _rolling_destination(cell)
 	if kind == 2:
 		return PyramidBoard.neighbor(cell, 1 if cell.y == 0 else 0)
 	var target: Vector2i = actor.get("lure_target", lure_cell)
 	var goal: Vector2i = target if PyramidBoard.is_valid_cell(target) else player_cell
 	if cell == target and cell.x in [3, 5]:
 		return PyramidBoard.neighbor(cell, 0 if cell.y == 0 else 1)
+	if layout.round_number >= 3:
+		if layout.is_flat(goal):
+			goal = Vector2i(5, 2) if cell.y <= 2 else Vector2i(5, 4)
+		var paths: Dictionary = {cell: cell}
+		var queue: Array[Vector2i] = [cell]
+		while not queue.is_empty():
+			var current: Vector2i = queue.pop_front()
+			if current == goal: return paths[current]
+			for direction: int in range(4):
+				var target_cell: Vector2i = layout.destination(current,direction,true)
+				if target_cell == current or not PyramidBoard.is_valid_cell(target_cell) or paths.has(target_cell): continue
+				paths[target_cell] = target_cell if current == cell else paths[current]
+				queue.append(target_cell)
+		# Local patrol if the goal is temporarily unreachable.
+		for direction: int in range(4):
+			var next_cell: Vector2i = layout.destination(cell,direction,true)
+			if next_cell != cell and PyramidBoard.is_valid_cell(next_cell): return next_cell
+		return cell
 	var best: Array[Vector2i] = []
 	var distance: int = 999
 	for direction: int in range(4):
-		var candidate: Vector2i = PyramidBoard.neighbor(cell, direction)
+		var candidate: Vector2i = layout.destination(cell, direction, true)
+		if candidate == cell:
+			continue
 		if not PyramidBoard.is_valid_cell(candidate):
 			continue
 		var delta: Vector2i = candidate - goal
@@ -278,3 +346,8 @@ func snapshot() -> Dictionary:
 		"stasis_spawned": stasis_spawned, "stasis_remaining": stasis_remaining,
 		"lure_cell": lure_cell, "spawning_enabled": spawning_enabled,
 		"stasis_enabled": stasis_enabled, "first_chaser_spawned": first_chaser_spawned}
+
+
+func chaser_spawn_cell() -> Vector2i:
+	# The R4 centre is a planar Cycle target, forbidden to the monk.
+	return Vector2i(6,1) if layout.is_flat(Vector2i(6,3)) else Vector2i(6,3)

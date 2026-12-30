@@ -137,3 +137,10 @@ func get_snapshot() -> Dictionary:
 
 static func _index(coordinate: Vector2i) -> int:
 	return ((coordinate.x * (coordinate.x + 1)) >> 1) + coordinate.y
+
+
+func remaining_cells() -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for cell: Vector2i in cells():
+		if not is_target(cell): result.append(cell)
+	return result

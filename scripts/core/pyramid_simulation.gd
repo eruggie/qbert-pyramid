@@ -6,9 +6,11 @@ const TICK_RATE: int = 60
 const JUMP_TICKS: int = 18
 const RECOVERY_TICKS: int = 2
 
+var layout: EscherLayout = EscherLayout.new()
 var board: PyramidBoard = PyramidBoard.new()
 # The game resolves collisions before committing a landing; lab remains immediate.
 var defer_cell_effects: bool = false
+var departures_locked: bool = false
 var cell: Vector2i = Vector2i.ZERO
 var tick: int = 0
 var jump_id: int = 0
@@ -71,6 +73,7 @@ func respawn() -> void:
 
 
 func _reset_actor(start_cell: Vector2i) -> void:
+	departures_locked = false
 	cell = start_cell
 	tick = 0
 	jump_id = 0
@@ -104,7 +107,7 @@ func step(events: Array[Dictionary] = []) -> Array[Dictionary]:
 	tick = next_tick
 	if is_airborne and tick >= jump_end_tick:
 		_finish_jump(result)
-	if not fallen and not is_airborne and tick >= _ready_tick:
+	if not departures_locked and not fallen and not is_airborne and tick >= _ready_tick:
 		var direction: int = _input.take_direction(tick)
 		if direction != PyramidInputBuffer.NO_DIRECTION:
 			_start_jump(direction, result)
@@ -114,6 +117,8 @@ func step(events: Array[Dictionary] = []) -> Array[Dictionary]:
 func get_snapshot() -> Dictionary:
 	return {
 		"board": board.get_snapshot(),
+		"layout": layout.snapshot(),
+		"departures_locked": departures_locked,
 		"cell": cell,
 		"tick": tick,
 		"jump_id": jump_id,
@@ -134,10 +139,13 @@ func get_snapshot() -> Dictionary:
 
 
 func _start_jump(direction: int, events: Array[Dictionary]) -> void:
+	if layout.destination(cell, direction) == cell:
+		events.append({"type":"jump_blocked","from":cell,"direction":direction,"tick":tick})
+		return
 	_last_jump_id += 1
 	jump_id = _last_jump_id
 	jump_from = cell
-	jump_to = PyramidBoard.neighbor(cell, direction)
+	jump_to = layout.destination(cell, direction)
 	jump_start_tick = tick
 	jump_end_tick = tick + JUMP_TICKS
 	is_airborne = true
@@ -172,3 +180,12 @@ func _finish_jump(events: Array[Dictionary]) -> void:
 			terminal["color_after"] = color_change["after"]
 		_ready_tick = tick + RECOVERY_TICKS
 	events.append(terminal)
+
+
+func flush_input() -> void:
+	_input.flush()
+
+
+func buffer_input(events: Array[Dictionary]) -> bool:
+	# Geometry freezes actor time, so the existing input TTL freezes with it.
+	return _input.accept_events(events,tick)

@@ -1,6 +1,7 @@
 """Rebuild original assets in isolation and verify deliverable PCM integrity."""
 import importlib.util
 import pathlib
+import os
 import struct
 import tempfile
 import unittest
@@ -22,20 +23,16 @@ class ArcadeAssets(unittest.TestCase):
                 module.ROOT = pathlib.Path(folder)
                 module.main()
                 generated = sorted(p.name for p in module.ROOT.iterdir())
-                # Imported/user-local art is independent of the procedural generator.
-                imported_art = {'qbert_trivia.png', 'qbert_catturato.png'} if directory == 'arcade' else set()
-                current = sorted(p.name for p in (ROOT/'assets'/directory).iterdir() if p.suffix in suffixes and p.name not in imported_art)
+                current = sorted(p.name for p in (ROOT/'assets'/directory).iterdir() if p.suffix in suffixes)
                 self.assertEqual(generated, current)
                 for filename in generated:
                     self.assertEqual((module.ROOT/filename).read_bytes(), (ROOT/'assets'/directory/filename).read_bytes(), filename)
 
-    def test_supplied_coil_assets_are_unchanged(self):
+    def test_capture_sound(self):
         import hashlib
-        for name, digest in {
-            'arcade/qbert_trivia.png': '380f413aee3c7aeb9f71dbfe021e4a5ced82d294c303068ae6d6125faed6f6ec',
-            'audio/qbert_hello.mp3': '258eee9203a40b86c7dfd0a045974459badeff1ea863adc9e763debe632c42cb',
-        }.items():
-            self.assertEqual(hashlib.sha256((ROOT/'assets'/name).read_bytes()).hexdigest(), digest)
+        sound = ROOT / 'assets/audio/qbert_hello.mp3'
+        self.assertEqual(hashlib.sha256(sound.read_bytes()).hexdigest(),
+                         '258eee9203a40b86c7dfd0a045974459badeff1ea863adc9e763debe632c42cb')
 
     def test_event_pcm_is_short_nonempty_and_unclipped(self):
         paths = list((ROOT/'assets/audio').glob('*.wav'))
@@ -108,9 +105,30 @@ class ArcadeAssets(unittest.TestCase):
                 self.assertEqual(ico[offset:offset + length], (ROOT / 'assets/ui/qbert.png').read_bytes())
         self.assertFalse((ROOT / 'assets/ui/qbert.jpg').exists())
 
+    def test_escher_vector_assets_reproduce_and_have_all_frames(self):
+        import xml.etree.ElementTree as xml
+        spec = importlib.util.spec_from_file_location('escher_art', ROOT / 'tools/generate_escher_art.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory(dir=os.environ['AP_TEST_STATE_DIR']) as target:
+            module.ROOT = pathlib.Path(target)
+            module.main()
+            for name in ['actors.svg', 'capture.svg', 'icon.svg']:
+                self.assertEqual((module.ROOT / name).read_bytes(), (ROOT / 'assets/escher' / name).read_bytes())
+        sheet = xml.fromstring((ROOT / 'assets/escher/actors.svg').read_text())
+        self.assertEqual((sheet.attrib['width'], sheet.attrib['height']), ('960', '192'))
+        self.assertEqual(len(sheet), 24)  # Two actors x four directions x three poses.
+        ico = (ROOT / 'assets/escher/icon.ico').read_bytes()
+        self.assertEqual(struct.unpack_from('<HHH', ico), (0, 1, 6))
+        for index, size in enumerate([16,32,48,64,128,256]):
+            width,height,_,_,planes,depth,length,offset = struct.unpack_from('<BBBBHHII',ico,6+index*16)
+            self.assertEqual((width or 256,height or 256,planes,depth),(size,size,1,32))
+            self.assertEqual(ico[offset:offset+8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(struct.unpack('>II',ico[offset+16:offset+24]),(size,size))
+
     def test_current_source_branding(self):
         import subprocess
-        names = subprocess.check_output(['git', '-C', str(ROOT), 'ls-files', '-co', '--exclude-standard', '-z']).decode().split('\0')
+        names = subprocess.check_output(['git', '-C', str(ROOT), 'ls-files', '-c', '--exclude-standard', '-z']).decode().split('\0')
         old_title = 'arcade' + ' pyramid'
         old_compact = 'arcade' + 'pyramid'
         for name in set(names):

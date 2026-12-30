@@ -1,7 +1,6 @@
-Q*Bert Pyramid — third-party notices entry point
+Q*BERTESCHE
 
-The complete, preserved dependency license texts and attribution snapshot
-are in docs/THIRD_PARTY_NOTICES.txt. Keep that file with this entry point
-and with the executable/source distribution. This pointer avoids duplicating
-or shortening the full legal notices. Current license scope and asset
-exceptions are described in docs/LICENSING.md. Project code: GPL-3.0-only.
+The complete dependency license texts and attributions are in
+docs/THIRD_PARTY_NOTICES.txt. Keep that file with this notice.
+See docs/LICENSING.md for the project license and docs/ASSET_LICENSES.md
+for the asset register.

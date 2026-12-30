@@ -77,20 +77,23 @@ class ReleaseTests(unittest.TestCase):
         report.write_text('Historical acceptance')
         self.git('add', 'TEST.md')
         self.git('-c', 'commit.gpgsign=false', 'commit', '-qm', 'Historical report')
-        report.write_text('Current phase 6: Windows pending')
+        report.write_text('Current test results')
         content = self.archive()
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
             self.assertEqual(archive.read('source/TEST.md'), report.read_bytes())
             self.assertIn('  TEST.md', archive.read('SOURCE_FILES.sha256').decode())
         before = release.snapshot(self.root)
-        report.write_text('Current phase 6: updated evidence')
+        report.write_text('Updated test results')
         self.assertNotEqual(release.snapshot(self.root), before)
 
     def test_public_docs_templates_and_product_screenshot_in_snapshot(self):
         selected = ['TESTS.md', 'THIRD_PARTY_NOTICES.txt', 'CHANGELOG.md',
                     'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'SECURITY.md',
                     'CITATION.cff', '.github/ISSUE_TEMPLATE/bug_report.md',
-                    '.github/pull_request_template.md', 'docs/screenshots/gameplay.png']
+                    '.github/pull_request_template.md', 'docs/screenshots/gameplay.png',
+                    'docs/qbertesche/START_WINDOWS.txt', 'docs/qbertesche/RELEASE_NOTES_2.0.md',
+                    'docs/qbertesche/ART_ASSET_REGISTER.md', 'docs/qbertesche/WINDOWS_TEST.md',
+                    'tests/fixtures/escher_solutions.json', 'tests/fixtures/baseline_input.txt']
         for name in selected:
             p = self.root / name
             p.parent.mkdir(parents=True, exist_ok=True)
@@ -101,7 +104,9 @@ class ReleaseTests(unittest.TestCase):
             self.assertNotIn('source/docs/image.png', archive.namelist())
 
     def test_local_and_secret_material_excluded(self):
-        for name in ['docs/image.png', 'docs/image.png.import', 'docs/screenshots/reference.png', 'Q-Bert_Instruction_Manual_11-82.pdf',
+        for name in ['examples/study.png', 'docs/notes.md', 'docs/image.png', 'docs/image.png.import',
+                     'docs/screenshots/reference.png', 'docs/qbertesche/example.json', 'manual.pdf',
+                     '.editor/config.json', 'tests/.cache/example.py', 'tools/notes.txt',
                      '.env', 'assets/.env.local', 'assets/test.jks', 'tools/__pycache__/x.pyc']:
             p = self.root / name
             p.parent.mkdir(parents=True, exist_ok=True)
@@ -175,12 +180,13 @@ class ReleaseTests(unittest.TestCase):
         (self.package / 'BUILD_INFO.json').write_text(json.dumps({'git': {
             'commit': self.git('rev-parse', 'HEAD').decode().strip(),
             'source_identity_sha256': identity}}))
-        names = ['SOURCE_NOTICE.txt', 'THIRD_PARTY_NOTICES.txt', 'docs/INSTALL_WINDOWS.md', 'docs/LICENSING.md', 'README.md', 'SPEC.md', 'PLAN.md', 'TEST.md', 'LICENSE', 'docs/ACCEPTANCE_PHASE6.md', 'docs/ASSET_LICENSES.md',
-                 'docs/ASSET_CATALOG.md', 'docs/TESTING.md', 'docs/PLAYER_GUIDE.md',
-                 'docs/REFERENCE.md', 'docs/THIRD_PARTY_NOTICES.txt', 'docs/REBUILD.md']
+        names = ['README.txt', 'LICENSE', 'THIRD_PARTY_NOTICES.txt', 'docs/INSTALL_WINDOWS.md',
+                 'docs/LICENSING.md', 'docs/ASSET_LICENSES.md', 'docs/PLAYER_GUIDE.md',
+                 'docs/THIRD_PARTY_NOTICES.txt', 'docs/qbertesche/RELEASE_NOTES_2.0.md',
+                 'docs/qbertesche/WINDOWS_TEST.md', 'docs/qbertesche/ART_ASSET_REGISTER.md']
         for name in names:
             p = self.package / name
-            p.parent.mkdir(exist_ok=True)
+            p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text('Fixture document')
         pe = bytearray(256)
         pe[:2] = b'MZ'
@@ -203,7 +209,7 @@ class ReleaseTests(unittest.TestCase):
     def test_full_package_and_tampering(self):
         target = self.package_zip()
         results.check_zip(target)
-        for change in [lambda f: f.update({'README.md': b'tampered'}),
+        for change in [lambda f: f.update({'README.txt': b'tampered'}),
                        lambda f: f.pop('docs/PLAYER_GUIDE.md'),
                        lambda f: f.pop('SOURCE_NOTICE.txt'),
                        lambda f: f.pop('LICENSE'),
@@ -213,6 +219,20 @@ class ReleaseTests(unittest.TestCase):
             broken.write_bytes(self.mutate(target.read_bytes(), change))
             with self.assertRaises(ValueError):
                 results.check_zip(broken)
+
+    def test_escher_runtime_names_and_required_files(self):
+        target = self.package_zip()
+        def rename(files):
+            files['QBERTESCHE.exe'] = files.pop('QBertPyramid.exe')
+            files['QBERTESCHE.pck'] = files.pop('QBertPyramid.pck')
+            info = json.loads(files['BUILD_INFO.json'])
+            info['project'] = 'Q*BERTESCHE'
+            files['BUILD_INFO.json'] = json.dumps(info).encode()
+            files['SHA256SUMS.txt'] = ''.join(hashlib.sha256(v).hexdigest()+'  '+n+'\n' for n,v in sorted(files.items()) if n != 'SHA256SUMS.txt').encode()
+        target.write_bytes(self.mutate(target.read_bytes(),rename))
+        results.check_zip(target)
+        target.write_bytes(self.mutate(target.read_bytes(),lambda f:f.pop('QBERTESCHE.pck')))
+        with self.assertRaises(ValueError): results.check_zip(target)
 
     def test_outer_metadata_bound_to_source_identity(self):
         target = self.package_zip()

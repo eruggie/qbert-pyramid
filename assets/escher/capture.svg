@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="96" viewBox="0 0 80 96"><g transform="translate(8,17.6) scale(.8)"><g transform="translate(0,0) scale(1,1)" stroke="#302a26" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M34 63 Q28 72 29 81 L34 87 Q39 84 40 77 L46 65Z" fill="#4a4941"/>
+    <path d="M44 61 Q49 70 50 75 L48 83 Q43 84 40 75 L35 64Z" fill="#626052"/>
+    <path d="M29 80 q-9 0 -10 5 q0 5 15 3 l3 -5" fill="#3b352e"/>
+    <path d="M49 76 q8 -2 11 2 q3 5 -12 7 l-3 -4" fill="#3b352e"/>
+    <path d="M30 38 Q34 33 44 36 L50 64 Q43 70 30 65 L24 60Z" fill="#b58a3e"/>
+    <path d="M33 39 Q37 50 31 63 M43 39 L46 62 M28 58 Q37 62 48 59" fill="none" stroke="#f0d599" stroke-width="1"/>
+    <path d="M30 40 Q22 46 17 41 L10 31" fill="none" stroke="#302a26" stroke-width="10"/>
+    <path d="M30 40 Q22 46 17 41 L10 31" fill="none" stroke="#c59a4e" stroke-width="7"/>
+    <path d="M45 40 Q54 42 58 36 L63 27" fill="none" stroke="#302a26" stroke-width="10"/>
+    <path d="M45 40 Q54 42 58 36 L63 27" fill="none" stroke="#c59a4e" stroke-width="7"/>
+    <g fill="none" stroke="#f0ce98" stroke-width="2.1">
+    <path d="M10 31 l-6 -4 m6 4 l-4 -8 m4 8 l1 -9 m-1 9 l5 -7 m-5 7 l6 -2"/>
+    <path d="M63 27 l-2 -8 m2 8 l3 -9 m-3 9 l7 -6 m-7 6 l9 -1 m-9 1 l5 4"/>
+    </g>
+    <path d="M34 34 L34 39 Q38 43 42 38 L42 31" fill="#dfb77c"/>
+    <path d="M30 22 Q29 12 42 13 Q53 15 51 26 L55 28 L50 31 Q47 39 38 33 Q32 32 30 22Z" fill="#efd09b"/>
+    <path d="M31 24 Q27 15 34 12 L40 6 L50 20 Q39 18 31 24Z" fill="#c49b4e"/>
+    <path d="M39 7 L35 1 L32 10 M31 22 Q41 17 50 20" fill="none" stroke="#e5c87e" stroke-width="2"/>
+    <path d="M32 25 Q36 20 38 26 Q38 30 35 29" fill="#d8af78"/>
+    <path d="M43 24 l3 -1 M43 29 Q46 32 49 28" fill="none"/><circle cx="46" cy="24" r="1" fill="#272624"/>
+    <path d="M36 44 L39 60 M39 46 h2 m-2 5 h2 m-2 5 h2" stroke="#473c2a" stroke-width="1"/>
+    <path d="M27 47 l3 5 m-3 0 l3 5 m13 -2 l3 3 m-5 -7 l3 3" stroke="#644f32" stroke-width=".7"/>
+    <path d="M26 18 l-5 -5 M56 16 l5 -6 M25 31 l-7 1" stroke="#ffdf83" stroke-width="2"/>
+    </g></g></svg>

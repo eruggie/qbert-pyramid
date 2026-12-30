@@ -11,5 +11,4 @@ assignees: ""
 **Compatibility, gameplay and licensing implications:**
 **How could it be tested?**
 
-A proposal does not authorize a port, a new game or publication automation.
 Do not include assets without documented redistribution rights.

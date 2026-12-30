@@ -1,7 +1,7 @@
 [gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
-[ext_resource type="Texture2D" path="res://assets/ui/qbert.png" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/escher/icon.svg" id="2_icon"]
 
 [sub_resource type="StyleBoxFlat" id="Style_normal"]
 bg_color = Color(0, 0, 0, 1)
@@ -123,7 +123,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.97, 0.78, 0.4, 1)
 theme_override_font_sizes/font_size = 48
-text = "Q*BERT PYRAMID"
+text = "Q*BERTESCHE"
 vertical_alignment = 1
 
 [node name="PhaseLabel" type="Label" parent="Margin/Content"]
@@ -208,6 +208,12 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Presentazione"
 
+[node name="TestButton" type="Button" parent="Margin/Content/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(380, 34)
+text = "Collaudo scenari · R1–R4"
+
 [node name="ExitButton" type="Button" parent="Margin/Content/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(380, 40)
@@ -241,7 +247,7 @@ size = Vector2i(720, 300)
 min_size = Vector2i(600, 260)
 unresizable = true
 ok_button_text = "Chiudi"
-dialog_text = "QBERT Rev. 1.1 · Aggiornamento del gioco\nAutore: Eugenio Ruggieri\nLicenza del gioco: GNU GPL v3.0 (GPL-3.0-only)\nTesto integrale: LICENSE nella cartella del gioco.\n\nCOME SI GIOCA\nColora 28 celle come il cubo obiettivo. Tre vite iniziali.\nEvita sfere rosse, serpente e ragnetti viola.\nRaccogli il sabotatore verde con piedi: 300 punti.\nLa sfera verde ferma i nemici e protegge i contatti per 5 s.\nLe cadute restano letali. Dischi: sinistra fila 4, destra fila 6.\nQ/Sinistra: alto-sinistra · E/Su: alto-destra\nZ/Giù: basso-sinistra · C/Destra: basso-destra · KP 7/9/1/3\nP: pausa/riprendi · Esc: menu · F11: schermo intero\nIn pausa: frecce/Tab e Invio per la GUI; nuova partita disponibile.\nExtra a 8.000 punti, poi ogni 14.000. Record e tasti persistenti.\nLaboratorio: R reset; selettore Regola mette in pausa e reimposta.\nSolo effetti di gioco. Volume, mute e tasti nelle Impostazioni.\n(c) Eugenio Ruggieri 2026 GNU GPL v3.0"
+dialog_text = "Q*BERTESCHE · QBERT Pyramid Rel 2.0\nVersione 2.0.4\nLicenza del gioco: GNU GPL v3.0 (GPL-3.0-only)\nTesto integrale: LICENSE nella cartella del gioco.\n\nCOME SI GIOCA\nColora 28 celle come il cubo obiettivo. Tre vite iniziali.\nEvita sfere rosse, frate e avversari laterali.\nRaccogli il sabotatore verde con piedi: 300 punti.\nLa sfera verde ferma i nemici e protegge i contatti per 5 s.\nLe cadute restano letali. Dischi: sinistra fila 4, destra fila 6.\nQ/Sinistra: alto-sinistra · E/Su: alto-destra\nZ/Giù: basso-sinistra · C/Destra: basso-destra · KP 7/9/1/3\nP: pausa/riprendi · Esc: menu · F11: schermo intero\nIn pausa: frecce/Tab e Invio per la GUI; nuova partita disponibile.\nExtra a 8.000 punti, poi ogni 14.000. Record e tasti persistenti.\nLaboratorio: R reset; selettore Regola mette in pausa e reimposta.\nSnodi ciano: entra per ribaltare; rientra per tornare.\nRound 4: percorri le sagome Cycle con gli stessi tasti.\nSolo effetti di gioco. Volume, mute e tasti nelle Impostazioni.\n(c) Q*BERTESCHE 2026 GNU GPL v3.0"
 dialog_autowrap = true
 
 [node name="StatusDialog" type="AcceptDialog" parent="."]
@@ -252,5 +258,5 @@ size = Vector2i(720, 300)
 min_size = Vector2i(600, 260)
 unresizable = true
 ok_button_text = "Chiudi"
-dialog_text = "Fase 3: avversari, dischi di salvataggio, Stasi protettiva e progressione continua.\n\nSono disponibili laboratorio e controlli lettere/frecce/tastierino.\nDopo il round 12 la partita continua dal livello 4.\n\nAudio, record e salvataggi sono della fase 4."
+dialog_text = "Q*BERTESCHE 2.0.4"
 dialog_autowrap = true

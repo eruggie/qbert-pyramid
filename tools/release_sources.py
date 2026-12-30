@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standalone source snapshot without Git history; no caches or private reference material."""
+"""Create and verify the corresponding source archive for a portable build."""
 import hashlib
 import io
 import json
@@ -8,26 +8,40 @@ import re
 import subprocess
 import zipfile
 
-ROOT_FILES = {'AGENTS.md', 'SPEC.md', 'PLAN.md', 'README.md', 'TEST.md', 'TESTS.md', 'LICENSE',
-              'THIRD_PARTY_NOTICES.txt', 'CHANGELOG.md', 'CONTRIBUTING.md',
-              'CODE_OF_CONDUCT.md', 'SECURITY.md', 'CITATION.cff',
-              'project.godot', 'export_presets.cfg', '.gitignore', '.gitattributes'}
-ROOT_DIRS = {'scripts', 'scenes', 'assets', 'data', 'tests', 'tools', '.vscode', '.codex', '.github'}
+PROJECT_FILES = {
+    'project.godot', 'export_presets.cfg', '.gitignore', '.gitattributes',
+    'SPEC.md', 'PLAN.md', 'README.md', 'TEST.md', 'TESTS.md', 'LICENSE',
+    'THIRD_PARTY_NOTICES.txt', 'CHANGELOG.md', 'CONTRIBUTING.md',
+    'CODE_OF_CONDUCT.md', 'SECURITY.md', 'CITATION.cff',
+    '.github/ISSUE_TEMPLATE/bug_report.md', '.github/ISSUE_TEMPLATE/feature_request.md',
+    '.github/pull_request_template.md',
+    'docs/INSTALL_WINDOWS.md', 'docs/LICENSING.md', 'docs/PLAYER_GUIDE.md',
+    'docs/ASSET_LICENSES.md', 'docs/BUILD_FROM_SOURCE.md', 'docs/TESTING.md',
+    'docs/THIRD_PARTY_NOTICES.txt', 'docs/screenshots/gameplay.png',
+    'docs/qbertesche/RELEASE_NOTES_2.0.md', 'docs/qbertesche/WINDOWS_TEST.md',
+    'docs/qbertesche/ART_ASSET_REGISTER.md', 'docs/qbertesche/START_WINDOWS.txt',
+    'assets/audio/SHA256SUMS.txt', 'data/README.md', 'tests/fixtures/baseline_input.txt',
+    'tests/fixtures/escher_solutions.json', 'tools/toolchain.json',
+}
+SOURCE_TYPES = {
+    'assets': {'.fnt', '.ico', '.import', '.mp3', '.png', '.svg', '.wav'},
+    'data': {'.tres'},
+    'scenes': {'.tscn'},
+    'scripts': {'.gd', '.uid'},
+    'tests': {'.gd', '.uid', '.ps1', '.py'},
+    'tools': {'.gd', '.uid', '.py', '.sh'},
+}
 
 
 def selected(name):
+    if name in PROJECT_FILES:
+        return True
     path = pathlib.PurePosixPath(name)
-    if path.is_absolute() or '..' in path.parts or '\\' in name:
+    if len(path.parts) < 2 or path.as_posix() != name or '\\' in name:
         return False
-    if any(part.startswith('.env') or part in {'.git', '.godot', '.local-state',
-           '__pycache__', 'builds'} for part in path.parts):
+    if any(part.startswith('.') or part in {'__pycache__', 'builds'} for part in path.parts):
         return False
-    if path.suffix in {'.pyc', '.keystore', '.jks'} or path.name == 'export_credentials.cfg':
-        return False
-    return name in ROOT_FILES or (len(path.parts) > 1 and (
-        path.parts[0] in ROOT_DIRS or
-        (path.parts[0] == 'docs' and (path.suffix in {'.md', '.txt'} or
-         path.as_posix() == 'docs/screenshots/gameplay.png'))))
+    return path.suffix in SOURCE_TYPES.get(path.parts[0], ())
 
 
 def entries(root):

@@ -7,13 +7,15 @@ const Score = preload("res://scripts/core/pyramid_score.gd")
 const Progression = preload("res://scripts/core/progression.gd")
 const World = preload("res://scripts/core/pyramid_world.gd")
 const DEATH_TICKS: int = 90
-const ROUND_END_TICKS: int = 180 # VID-01: approximately three seconds, see ARCADE_REVIEW.md.
+const ROUND_END_TICKS: int = 180 # Three seconds at 60 ticks per second.
 const PROTECTION_TICKS: int = 120
 const ROUND_COUNT: int = 12
 const DEFAULT_MODES: Array[int] = [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2]
 
 enum State { PLAYING, DYING, ROUND_END, GAME_OVER, COMPLETED }
 
+var geometry_wait: int = 0
+var geometry_pending: Vector2i = PyramidBoard.INVALID_CELL
 var simulation: Simulation = Simulation.new()
 var score: Score = Score.new()
 var progression: Progression = Progression.new(DEFAULT_MODES)
@@ -37,9 +39,13 @@ var level_number: int:
 var round_number: int:
 	get:
 		return round_index % 4 + 1
+var accepts_directional_input: bool:
+	get:
+		# A flip locks departures, but does not disconnect the device adapter.
+		return state == State.PLAYING and not paused and rescue_remaining == 0
 var accepts_movement: bool:
 	get:
-		return state == State.PLAYING and not paused and rescue_remaining == 0
+		return state == State.PLAYING and not paused and rescue_remaining == 0 and geometry_wait == 0 and geometry_pending == PyramidBoard.INVALID_CELL
 
 
 func _init() -> void:
@@ -96,6 +102,14 @@ func step(input_events: Array[Dictionary] = []) -> Array[Dictionary]:
 				_begin_round()
 				events.append({"type": "round_started", "round_index": round_index})
 		return events
+	if geometry_wait > 0:
+		simulation.buffer_input(input_events)
+		geometry_wait -= 1
+		if geometry_wait == 0:
+			simulation.layout.land(geometry_pending)
+			geometry_pending = PyramidBoard.INVALID_CELL
+			simulation.departures_locked = false
+		return events
 	active_ticks += 1
 	if protection_ticks > 0:
 		protection_ticks -= 1
@@ -124,6 +138,10 @@ func step(input_events: Array[Dictionary] = []) -> Array[Dictionary]:
 			after["is_airborne"] = true
 			after["jump_from"] = Vector2i(-1, -1)
 			after["jump_to"] = Vector2i(-1, -1)
+	# Cycle exits are visible and grant one enemy-hop of contact grace.
+	for event: Dictionary in events:
+		if event["type"] == "jump_landed" and simulation.layout.is_flat(event["from"]) and not simulation.layout.is_flat(event["to"]):
+			protection_ticks = maxi(protection_ticks, World.HOP)
 	var resolved: Dictionary = world.advance(before, after, rescue_remaining > 0 or protection_ticks > 0)
 	if resolved["lethal"]:
 		# Arrivals/collisions precede departures at the same instant. A start
@@ -169,6 +187,9 @@ func step(input_events: Array[Dictionary] = []) -> Array[Dictionary]:
 			event["color_before"] = color["before"]
 			event["color_after"] = color["after"]
 			_credit_landing(event)
+			if simulation.layout.switch_index(event["to"]) >= 0:
+				geometry_pending = event["to"]
+				simulation.departures_locked = true
 	for actor: Dictionary in resolved["landed"]:
 		if actor["kind"] == 3 and world.actors.has(actor):
 			simulation.board.apply_sabotage(actor["cell"])
@@ -182,6 +203,14 @@ func step(input_events: Array[Dictionary] = []) -> Array[Dictionary]:
 		remaining_ticks = ROUND_END_TICKS
 		simulation.set_paused(true)
 		return events
+	# Let every in-flight hop finish before changing a shared graph.
+	if geometry_pending != PyramidBoard.INVALID_CELL:
+		var moving: bool = simulation.is_airborne or (world.stasis_available and world.stasis_motion.get("moving", false))
+		for actor: Dictionary in world.actors:
+			moving = moving or actor["moving"]
+		if not moving:
+			geometry_wait = 18
+		return events
 	world.depart_and_spawn(simulation.cell, simulation.is_airborne or rescue_remaining > 0,
 		simulation.jump_to if simulation.is_airborne else (Vector2i.ZERO if rescue_remaining > 0 else Vector2i(-1, -1)))
 	return events
@@ -189,11 +218,13 @@ func step(input_events: Array[Dictionary] = []) -> Array[Dictionary]:
 
 func request_death(cause: StringName, killer: Dictionary = {}) -> bool:
 	# Stasis protects contacts only; falls remain lethal.
-	if not accepts_movement or cause not in [&"fall", &"contact"]:
+	if state != State.PLAYING or paused or rescue_remaining > 0 or cause not in [&"fall", &"contact"]:
 		return false
 	if cause == &"contact" and (protection_ticks > 0 or world.stasis_remaining > 0):
 		return false
 	# Capture identity before after_death clears the world. Rejected contacts never set it.
+	geometry_wait = 0
+	geometry_pending = PyramidBoard.INVALID_CELL
 	death_context = {"cause": cause, "killer": killer.duplicate(true)}
 	score.lives -= 1
 	protection_ticks = 0
@@ -206,7 +237,7 @@ func request_death(cause: StringName, killer: Dictionary = {}) -> bool:
 
 
 func snapshot() -> Dictionary:
-	return {"state": state, "death_context": death_context.duplicate(true), "paused": paused, "round_index": round_index,
+	return {"geometry_wait": geometry_wait, "geometry_pending": geometry_pending, "state": state, "death_context": death_context.duplicate(true), "paused": paused, "round_index": round_index,
 		"active_ticks": active_ticks, "remaining_ticks": remaining_ticks,
 		"protection_ticks": protection_ticks, "last_bonus": last_bonus,
 		"score": score.snapshot(), "simulation": simulation.get_snapshot(),
@@ -217,6 +248,10 @@ func snapshot() -> Dictionary:
 
 
 func _begin_round() -> void:
+	geometry_wait = 0
+	geometry_pending = PyramidBoard.INVALID_CELL
+	simulation.layout.configure(round_index)
+	world.layout = simulation.layout
 	death_context.clear()
 	state = State.PLAYING
 	remaining_ticks = 0

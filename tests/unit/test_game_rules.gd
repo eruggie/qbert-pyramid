@@ -147,6 +147,9 @@ func _test_campaign() -> void:
 	_build_route(Vector2i.ZERO)
 	var expected_points: int = 0
 	for round_index: int in range(12):
+		# Original campaign oracle runs on the internal classic control graph.
+		# The four Escher layouts have their own real-jump solution replays.
+		game.simulation.layout.round_number = 0
 		_check(game.round_index == round_index and game.level_number == round_index / 4 + 1 and game.round_number == round_index % 4 + 1, "Livello/round raggiunto in ordine.")
 		_check(game.simulation.board.completed_count() == 0, "Ogni nuovo round azzera i colori.")
 		var mode: int = int(Game.DEFAULT_MODES[round_index])

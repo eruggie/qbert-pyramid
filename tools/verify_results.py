@@ -102,8 +102,7 @@ def build_info(root_path, package_path, config_path, engine_path, templates_path
     config = json.loads(pathlib.Path(config_path).read_text(encoding="utf-8"))
     info = {
         "schema_version": 1,
-        "project": "Q*Bert Pyramid",
-        "phase": config["phase"],
+        "project": "Q*BERTESCHE" if config["project_version"].startswith("2.") else "Q*Bert Pyramid",
         "project_version": config["project_version"],
         "build_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "target": config["target"],
@@ -117,11 +116,11 @@ def build_info(root_path, package_path, config_path, engine_path, templates_path
             "dirty": dirty,
             "source_identity_sha256": source_identity,
             "source_manifest": "SOURCE_FILES.sha256",
-            "source_scope": "distributable working tree files selected by tools/release_sources.py; excludes local references, images and private state",
+            "source_scope": "Working tree files selected by tools/release_sources.py",
         },
         "source_archive": "../QBertPyramid-source.zip",
-        "distribution": "release 1.1.0; unsigned; author metadata is not Authenticode signing",
-        "windows_validation": "owner-reported manual Windows acceptance passed on 2026-11-09",
+        "distribution": "Portable Windows x64 ZIP",
+        "windows_validation": "Windows execution is tested separately from export.",
     }
     (package / "BUILD_INFO.json").write_text(json.dumps(info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(commit[:12] + ("-dirty" if dirty else ""))
@@ -137,14 +136,16 @@ def source_check(root_path, package_path):
     recorded_manifest = (package / "SOURCE_FILES.sha256").read_text(encoding="utf-8")
     if (actual_commit != info["commit"] or actual_dirty != info["dirty"]
             or actual_identity != info["source_identity_sha256"] or actual_manifest != recorded_manifest):
-        fail("I sorgenti o HEAD sono cambiati durante la build: nessun nuovo ZIP viene pubblicato. Ripetere la build a modifiche concluse.")
+        fail("I sorgenti o HEAD sono cambiati durante la build. Ripetere la build a modifiche concluse.")
     print("Identità dei sorgenti invariata durante l'esportazione.")
 
 
 def package_checksums(package_path):
     package = pathlib.Path(package_path)
-    check_pe_x64(package / "QBertPyramid.exe")
-    if (package / "QBertPyramid.pck").stat().st_size == 0:
+    info = json.loads((package / 'BUILD_INFO.json').read_text())
+    stem = 'QBERTESCHE' if info.get('project') == 'Q*BERTESCHE' else 'QBertPyramid'
+    check_pe_x64(package / (stem + '.exe'))
+    if (package / (stem + '.pck')).stat().st_size == 0:
         fail("PCK vuoto.")
     records = [digest(path) + "  " + path.relative_to(package).as_posix()
                for path in sorted(package.rglob("*")) if path.is_file() and path.name != "SHA256SUMS.txt"]
@@ -152,8 +153,22 @@ def package_checksums(package_path):
 
 
 def check_zip(zip_path):
-    required = {"QBertPyramid.exe", "QBertPyramid.pck", "LICENSE", "BUILD_INFO.json", "SOURCE_FILES.sha256", "SHA256SUMS.txt", "docs/INSTALL_WINDOWS.md", "docs/LICENSING.md", "THIRD_PARTY_NOTICES.txt", "docs/ASSET_LICENSES.md", "docs/PLAYER_GUIDE.md", "docs/THIRD_PARTY_NOTICES.txt" , "SOURCE_NOTICE.txt"}
+    required = {
+        "LICENSE", "BUILD_INFO.json", "SOURCE_FILES.sha256", "SHA256SUMS.txt",
+        "THIRD_PARTY_NOTICES.txt", "SOURCE_NOTICE.txt", "docs/INSTALL_WINDOWS.md",
+        "docs/LICENSING.md", "docs/ASSET_LICENSES.md", "docs/PLAYER_GUIDE.md",
+        "docs/THIRD_PARTY_NOTICES.txt",
+    }
     with zipfile.ZipFile(zip_path) as archive:
+        info = json.loads(archive.read("BUILD_INFO.json"))
+        if info.get('project') == 'Q*BERTESCHE':
+            required.update({
+                "QBERTESCHE.exe", "QBERTESCHE.pck", "README.txt",
+                "docs/qbertesche/RELEASE_NOTES_2.0.md", "docs/qbertesche/WINDOWS_TEST.md",
+                "docs/qbertesche/ART_ASSET_REGISTER.md",
+            })
+        else:
+            required.update({"QBertPyramid.exe", "QBertPyramid.pck"})
         names = archive.namelist()
         if not required.issubset(names):
             fail("ZIP incompleto: " + ", ".join(sorted(required.difference(names))))
@@ -162,7 +177,6 @@ def check_zip(zip_path):
         for name in names:
             if name.startswith("/") or ".." in pathlib.PurePosixPath(name).parts or "\\" in name:
                 fail("Percorso non valido nello ZIP: " + name)
-        info = json.loads(archive.read("BUILD_INFO.json"))
         release_sources.verify((pathlib.Path(zip_path).parent / "QBertPyramid-source.zip").read_bytes(),
                                archive.read("SOURCE_FILES.sha256").decode("utf-8"),
                                info["git"]["commit"])

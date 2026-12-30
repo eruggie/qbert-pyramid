@@ -1,33 +1,47 @@
-# Player guide — Q*Bert Pyramid
+# Q*BERTESCHE · Guida al gioco
 
-The game interface is currently Italian. Nuova partita starts a game;
-Informazioni sul gioco shows About/instructions, author Eugenio Ruggieri,
-QBERT Rev. 1.1 and GNU GPL v3.0. Impostazioni opens settings, Classifica
-shows scores, Presentazione replays the intro, and Esci quits.
+Scegli **Nuova partita**. Il cubo a sinistra mostra il colore da raggiungere. Un puntino chiaro indica le tessere ancora da completare. Quando compare di nuovo su una tessera, controlla il suo colore prima di scegliere il salto successivo.
 
-Hop through all 28 cells to match the target sample. Permanent, two-step and
-reversible rules vary by round. There are four rounds per level and no fixed
-last level. Q/Left/keypad7, E/Up/keypad9, Z/Down/keypad1 and C/Right/keypad3
-control the four diagonals. P pauses; F11 toggles full screen. Menus use arrows,
-Tab, Enter and mouse. Additional movement keys can be assigned in Settings.
+## Comandi
 
-Three initial lives; dangerous contacts or falling lose one life. Rescue discs
-at the left fourth row and right sixth row are consumed on use and return you
-to the apex. Lure the purple chaser toward one to make it fall. The moving green
-pickup gives points and five seconds of contact protection/Stasis; falling
-remains lethal. Other enemies have different movement and color-changing roles.
+| Destinazione | Tasto | Freccia | Tastierino |
+|---|---|---|---|
+| In alto a sinistra | Q | ← | 7 |
+| In alto a destra | E | ↑ | 9 |
+| In basso a sinistra | Z | ↓ | 1 |
+| In basso a destra | C | → | 3 |
 
-Focus loss pauses play. Explicitly resume and release/repress movement keys;
-old buffered commands are not replayed. Settings also pause play. Adjust
-Master/Effects and mute there. Only event effects are played, no continuous music.
+Le stesse direzioni valgono sulle rampe e dopo una rotazione. In **Impostazioni** puoi aggiungere altri tasti e regolare volume e schermo.
 
-GAME OVER appears after the final death, blinks and lasts up to 30 seconds with
-focus, or until a fresh game key/Enter. Results are always shown. A qualifying
-positive score accepts exactly three A-Z initials; Backspace corrects them,
-Tab/Enter confirms. The ten rows contain initials, points, level and round.
-Continue confirms valid qualifying input before returning to the menu.
+- **P** sospende e riprende la partita. In pausa le frecce navigano tra i pulsanti.
+- **Esc** chiude il pannello aperto o torna al menu.
+- **F11** alterna finestra e schermo intero.
+- Nei menu usa le frecce o **Tab** e conferma con **Invio** o **Spazio**. Puoi usare anche il mouse.
 
-Records/settings persist under the local Windows profile, not on USB/network
-media. Failed writes are reported without blocking play; retry does not duplicate
-a score. No in-progress game is saved. See INSTALL_WINDOWS.md for safe updates
-and data locations. The previous guide is archived in history/PLAYER_GUIDE_PRE_PHASE7.it.txt.
+## Dalle terrazze al mosaico
+
+1. **Due terrazze**. Osserva le frecce attorno al personaggio per passare da una fila all’altra.
+2. **Tre terrazze**. Le rampe interne collegano piani con inclinazioni diverse.
+3. **Concavo e convesso**. Atterra sullo snodo ciano per cambiare i collegamenti. Le X indicano i passaggi chiusi. Torna sullo snodo per ripristinare il percorso.
+4. **Cycle**. Due snodi modificano le uscite. Parti dalla tessera sopra la prima sagoma, all’ingresso indicato dalla freccia ciano.
+
+| Salto in Cycle | Freccia | Lettera |
+|---|---|---|
+| Entra sulla sagoma 1 | ↓ | Z |
+| Passa da 1 a 2 | → | C |
+| Passa da 2 a 3 | ↑ | E |
+| Esci a destra | ↑ | E |
+
+Il contatore **Cycle** indica quante sagome hanno raggiunto il colore obiettivo. A **3/3** controlla se restano puntini sul resto della piramide. Il frate resta fuori dal mosaico.
+
+## Livelli e avversari
+
+Al primo livello basta un passaggio. Al secondo ne servono due per tessera, anche nel mosaico. Al terzo ogni nuovo atterraggio alterna i colori. Dal quarto livello il ciclo ricomincia.
+
+Evita palline rosse, frate e avversari laterali. Il sabotatore verde fa regredire i colori. Catturalo per ottenere 300 punti. La sfera verde attiva la stasi per cinque secondi. Durante la stasi puoi ancora cadere. I dischi laterali ti riportano in cima.
+
+Parti con tre vite. Ottieni una vita extra a 8.000 punti e poi ogni 14.000, fino a cinque vite.
+
+## Prove di scenario
+
+In **Impostazioni → Modalità debug** puoi attivare o disattivare il collaudo con la password. La modalità è disattivata all’inizio e la scelta viene salvata. Quando è attiva, **Collaudo scenari** permette di scegliere round, regola cromatica, seme e avversari. I punti di prova restano fuori dalla classifica.

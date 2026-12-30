@@ -27,6 +27,8 @@ var _last_menu_button: Button
 
 
 func _ready() -> void:
+	%TitleLabel.text = Identity.TITLE
+	%PhaseLabel.text = Identity.SUBTITLE
 	_configure_lab_entry()
 	instructions_dialog.get_label().add_theme_font_size_override("font_size", 16)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -51,6 +53,7 @@ func _ready() -> void:
 	%IntroButton.pressed.connect(show_attract)
 	lab_button.pressed.connect(show_lab)
 	%GameButton.pressed.connect(show_game)
+	%TestButton.pressed.connect(show_test_hub)
 	instructions_button.pressed.connect(show_instructions)
 	status_button.pressed.connect(show_status)
 	exit_button.pressed.connect(_request_exit)
@@ -79,6 +82,24 @@ func _configure_lab_entry() -> void:
 	var previous_button: Button = lab_button if rules_lab_enabled else game_button
 	instructions_button.focus_neighbor_top = instructions_button.get_path_to(previous_button)
 	instructions_button.focus_previous = instructions_button.get_path_to(previous_button)
+
+
+func _configure_debug_entry() -> void:
+	var test_button: Button = %TestButton
+	var enabled: bool = app.data["debug_enabled"]
+	test_button.visible = enabled
+	test_button.disabled = not enabled
+	test_button.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
+	var next_button: Button = test_button if enabled else exit_button
+	var previous_button: Button = test_button if enabled else status_button
+	status_button.focus_neighbor_bottom = status_button.get_path_to(next_button)
+	status_button.focus_next = status_button.get_path_to(next_button)
+	test_button.focus_neighbor_top = test_button.get_path_to(status_button)
+	test_button.focus_previous = test_button.get_path_to(status_button)
+	test_button.focus_neighbor_bottom = test_button.get_path_to(exit_button)
+	test_button.focus_next = test_button.get_path_to(exit_button)
+	exit_button.focus_neighbor_top = exit_button.get_path_to(previous_button)
+	exit_button.focus_previous = exit_button.get_path_to(previous_button)
 
 
 func _input(event: InputEvent) -> void:
@@ -123,6 +144,7 @@ func _notification(what: int) -> void:
 
 
 func show_game() -> void:
+	app.test_configuration.clear()
 	app.flush()
 	var error: Error = get_tree().change_scene_to_file("res://scenes/game_screen.tscn")
 	if error != OK:
@@ -151,7 +173,7 @@ func show_status() -> void:
 func show_project_status() -> void:
 	instructions_dialog.hide()
 	_last_menu_button = status_button
-	status_dialog.dialog_text = "Record: %d punti\nLivello %d / Round %d\n\nRevisione audiovisiva arcade.\nSolo effetti di gioco, nessuna musica continua.\nCollaudo finale Windows nella fase 6.\n%s" % [app.data["record"], app.data["record_level"], app.data["record_round"], app.save_message]
+	status_dialog.dialog_text = "Record: %d punti\nLivello %d / Round %d\n\nVariante Escher: terrazze, snodi e mosaico Cycle.\nSolo effetti di gioco, nessuna musica continua.\nCollaudo finale Windows nella fase 6.\n%s" % [app.data["record"], app.data["record_level"], app.data["record_round"], app.save_message]
 	status_dialog.popup_centered()
 
 
@@ -222,7 +244,8 @@ func show_settings() -> void:
 
 func _refresh_record() -> void:
 	if is_node_ready():
-		phase_label.text = "1 GIOCATORE · Record %d · %s" % [app.data["record"], app.save_message]
+		_configure_debug_entry()
+		phase_label.text = Identity.SUBTITLE + " · v" + str(ProjectSettings.get_setting("application/config/version")) + " · Record %d · %s" % [app.data["record"], app.save_message]
 
 
 func show_attract() -> void:
@@ -247,3 +270,9 @@ func show_rankings() -> void:
 	rankings_panel.read_only = true
 	rankings_panel.closed.connect(close_dialogs)
 	add_child(rankings_panel)
+
+
+func show_test_hub() -> void:
+	if not app.data["debug_enabled"]:
+		return
+	get_tree().change_scene_to_file("res://scenes/escher_test_hub.tscn")

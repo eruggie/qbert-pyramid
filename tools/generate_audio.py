@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Original event synthesis; numerical VID-01 comparison in ARCADE_REVIEW.md.
+"""Original game sound effects.
 
 No reference samples, speech model, copied tune or continuous music.
 Only Python's standard library is needed to reproduce the assets.

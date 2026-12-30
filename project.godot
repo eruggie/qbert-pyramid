@@ -10,13 +10,13 @@ config_version=5
 
 [application]
 
-config/name="Q*Bert Pyramid"
-config/version="1.1.0"
+config/name="Q*BERTESCHE"
+config/version="2.0.4"
 run/main_scene="res://scenes/main_menu.tscn"
 config/use_custom_user_dir=true
-config/custom_user_dir_name="QBertPyramid"
+config/custom_user_dir_name="QBERTESCHE"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://assets/ui/qbert.png"
+config/icon="res://assets/escher/icon.svg"
 
 [developer]
 
@@ -119,4 +119,4 @@ lab_pause={
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-environment/defaults/default_clear_color=Color(0.035, 0.063, 0.105, 1)
+environment/defaults/default_clear_color=Color(0, 0, 0, 1)

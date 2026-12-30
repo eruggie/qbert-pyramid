@@ -1,16 +1,14 @@
 class_name ArcadePalette
 extends RefCounted
-## Presentation only. S2/S3/S4-S5/S6/S8 in docs/ARCADE_REVIEW.md.
+## Display colours only: initial, intermediate, target, left, right.
 const TABLE: Array = [
-	["5945eb", "dc7eb0", "dce013", "58a79a", "2f4745"],
-	["f0dd80", "cc4776", "0844d9", "794000", "ff7c22"],
-	["c2d6d4", "a087cd", "47494d", "7b7e80", "272a2d"],
-	["075be2", "b31394", "b0bb12", "819793", "1a138c"],
-	["0844d9", "f0dd80", "27bd39", "794000", "ff7c22"]]
+	["8059b5", "54afb0", "f5d66d", "729a96", "303d43"],
+	["247b86", "e29275", "fff0bc", "85949c", "293d51"],
+	["c28b45", "55b6cc", "fcdf98", "657489", "252b48"],
+	["855879", "9db69b", "fff4d4", "6c8580", "34333e"]]
 
 static func for_round(round_index: int) -> Array[Color]:
-	var index: int = clampi(round_index, 0, 4) if round_index < 5 else 1 + posmod(round_index - 5, 4)
 	var result: Array[Color] = []
-	for value: String in TABLE[index]:
+	for value: String in TABLE[posmod(round_index, 4)]:
 		result.append(Color(value))
 	return result

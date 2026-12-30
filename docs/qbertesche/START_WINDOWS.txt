@@ -1,0 +1,22 @@
+Q*BERTESCHE
+QBERT Pyramid Rel 2.0 · Windows x64 · 2.0.4
+
+Estrai tutto lo ZIP e avvia QBERTESCHE.exe.
+Mantieni QBERTESCHE.pck accanto all’eseguibile.
+
+Salta sulle tessere per portarle al colore del cubo obiettivo.
+Cerca i puntini chiari per individuare le tessere incomplete.
+
+Q / Sinistra / 7        Alto a sinistra
+E / Su / 9              Alto a destra
+Z / Giù / 1             Basso a sinistra
+C / Destra / 3          Basso a destra
+
+I numeri si riferiscono al tastierino numerico.
+P mette in pausa, Esc torna al menu e F11 cambia lo schermo intero.
+
+Nel quarto round segui la freccia ciano a sinistra del mosaico.
+Usa Giù, Destra, Su, Su per attraversare le tre sagome.
+
+Guida completa in docs/PLAYER_GUIDE.md.
+Licenza GPL-3.0-only. Consulta LICENSE e docs/THIRD_PARTY_NOTICES.txt.

@@ -14,8 +14,9 @@ const FX: Dictionary = {
 	"stasis_collect": "res://assets/audio/stasis_collect.wav", "stasis_fall": "res://assets/audio/stasis_fall.wav",
 	"level": "res://assets/audio/level.wav", "game_over": "res://assets/audio/game_over.wav"}
 const AUXILIARY: Dictionary = {"extra": 1, "stasis_fall": 2, "stasis_collect": 2, "lure": 3}
-# Compatibility identifier for the 0.5.3 data folder only.
-var store: Profile = Profile.new("user://profile.json", OS.get_user_data_dir().get_base_dir().path_join("Arcade" + "Pyramid/profile.json"))
+var debug_password_digest: String = "1ce9509595bd66cbf06f03d659130c7476b5adf9bf69353ca613227be9222c15"
+var store: Profile = Profile.new("user://profile.json")
+var test_configuration: Dictionary = {}
 var intro_seen: bool = false
 var data: Dictionary = Profile.defaults()
 var save_message: String = ""
@@ -88,6 +89,16 @@ func update_setting(key: String, value: Variant) -> bool:
 	_save_timer.start()
 	return true
 
+func set_debug_enabled(enabled: bool, password: String) -> bool:
+	if password.sha256_text() != debug_password_digest:
+		return false
+	data["debug_enabled"] = enabled
+	if not enabled:
+		test_configuration.clear()
+	profile_changed.emit()
+	_save_timer.start()
+	return true
+
 func set_binding(direction: int, code: int) -> String:
 	var error: String = Profile.binding_error(data["bindings"], direction, code)
 	if not error.is_empty():
@@ -99,7 +110,7 @@ func set_binding(direction: int, code: int) -> String:
 
 func reset_settings() -> void:
 	var clean: Dictionary = Profile.defaults()
-	for key: String in ["record", "record_level", "record_round", "leaderboard"]:
+	for key: String in ["record", "record_level", "record_round", "leaderboard", "debug_enabled"]:
 		clean[key] = data[key]
 	data = clean
 	apply_preferences()

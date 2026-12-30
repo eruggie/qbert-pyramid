@@ -14,7 +14,7 @@ func _init(location: String = "user://profile.json", previous_location: String =
 	legacy_path = previous_location
 
 static func defaults() -> Dictionary:
-	return {"schema": VERSION, "leaderboard": [], "record": 0, "record_level": 1, "record_round": 1,
+	return {"schema": VERSION, "debug_enabled": false, "leaderboard": [], "record": 0, "record_level": 1, "record_round": 1,
 		"master": 0.8, "effects": 0.8, "muted": false,
 		"fullscreen": false, "width": 1280, "height": 720, "bindings": [0, 0, 0, 0]}
 
@@ -36,6 +36,8 @@ static func validate(value: Variant) -> Dictionary:
 	var source: Dictionary = value
 	var result: Dictionary = defaults()
 	for key: String in result:
+		if key == "debug_enabled":
+			continue # Optional in profiles written before 2.0.3.
 		if key == "leaderboard" and (source.get("schema", VERSION) == 1 or source.get("schema", VERSION) == 2):
 			continue
 		if not source.has(key):
@@ -64,6 +66,10 @@ static func validate(value: Variant) -> Dictionary:
 		if not result["leaderboard"].is_empty() and int(result["leaderboard"][0]["points"]) > result["record"]:
 			return {}
 	result["schema"] = VERSION
+	var debug_enabled: Variant = source.get("debug_enabled", false)
+	if typeof(debug_enabled) != TYPE_BOOL:
+		return {}
+	result["debug_enabled"] = debug_enabled
 	for key: String in ["master", "effects"]:
 		if typeof(source[key]) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(source[key])) or float(source[key]) < 0.0 or float(source[key]) > 1.0:
 			return {}

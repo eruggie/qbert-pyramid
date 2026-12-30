@@ -8,6 +8,10 @@ var binding_buttons: Array[Button] = []
 var app: Node
 var _profile_callbacks: Array[Callable] = []
 var _close_button: Button
+var _debug_button: Button
+var _debug_password_row: HBoxContainer
+var _debug_password: LineEdit
+var _debug_feedback: Label
 
 func _ready() -> void:
 	app = get_node("/root/App")
@@ -37,6 +41,7 @@ func _ready() -> void:
 	var record: Label = Label.new()
 	record.text = "Record: %d punti · Livello %d / Round %d" % [app.data["record"], app.data["record_level"], app.data["record_round"]]
 	content.add_child(record)
+	_add_debug_setting(content)
 	for entry: Array in [["Master", "master"], ["Effetti", "effects"]]:
 		var row: HBoxContainer = HBoxContainer.new()
 		content.add_child(row)
@@ -122,7 +127,60 @@ func _ready() -> void:
 	actions.add_child(_close_button)
 	_close_button.pressed.connect(close_panel)
 	var initial: Control = content.find_child("MasterSlider", true, false) as Control
-	initial.grab_focus.call_deferred()
+	initial.grab_focus()
+
+func _add_debug_setting(content: VBoxContainer) -> void:
+	_debug_button = Button.new()
+	_debug_button.name = "DebugMode"
+	content.add_child(_debug_button)
+	_refresh_debug_button()
+	_debug_button.pressed.connect(func() -> void:
+		capture_direction = -1
+		_debug_feedback.text = ""
+		_debug_password.clear()
+		_debug_password_row.show()
+		_debug_password.grab_focus())
+
+	_debug_password_row = HBoxContainer.new()
+	content.add_child(_debug_password_row)
+	_debug_password_row.hide()
+	_debug_password = LineEdit.new()
+	_debug_password.name = "DebugPassword"
+	_debug_password.secret = true
+	_debug_password.placeholder_text = "Password modalità debug"
+	_debug_password.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_debug_password_row.add_child(_debug_password)
+	_debug_password.text_submitted.connect(_confirm_debug)
+	var confirm: Button = Button.new()
+	confirm.text = "Conferma"
+	confirm.pressed.connect(func() -> void: _confirm_debug(_debug_password.text))
+	_debug_password_row.add_child(confirm)
+	var cancel: Button = Button.new()
+	cancel.text = "Annulla"
+	cancel.pressed.connect(_cancel_debug)
+	_debug_password_row.add_child(cancel)
+	_debug_feedback = Label.new()
+	content.add_child(_debug_feedback)
+
+func _refresh_debug_button() -> void:
+	_debug_button.text = "Modalità debug: ON · Disattiva…" if app.data["debug_enabled"] else "Modalità debug: OFF · Attiva…"
+
+func _cancel_debug() -> void:
+	_debug_password.clear()
+	_debug_password_row.hide()
+	_debug_feedback.text = ""
+	_debug_button.grab_focus()
+
+func _confirm_debug(password: String) -> void:
+	var enabled: bool = not app.data["debug_enabled"]
+	if not app.set_debug_enabled(enabled, password):
+		_debug_password.clear()
+		_debug_feedback.text = "Password errata."
+		_debug_password.grab_focus()
+		return
+	_cancel_debug()
+	_refresh_debug_button()
+	_debug_feedback.text = "Collaudo scenari disponibile dal menu." if enabled else "Collaudo scenari nascosto dal menu."
 
 func _binding_label(direction: int) -> String:
 	var code: int = int(app.data["bindings"][direction])
@@ -149,6 +207,9 @@ func handle_input(event: InputEvent) -> bool:
 				capture_direction = -1
 		return true
 	if event.is_action_pressed(&"ui_cancel"):
+		if _debug_password_row.visible:
+			_cancel_debug()
+			return true
 		close_panel()
 		return true
 	if event.is_action_pressed(&"toggle_fullscreen"):
